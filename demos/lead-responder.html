@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Speed-to-Lead Responder — Interactive Sandbox | PLANB Studio</title>
+  <meta name="description" content="Try our live browser simulation of the AI Speed-to-Lead triage and reply engine: urgent vs. high-value lead classification, SLA routing, and CRM logging.">
+  <meta property="og:title" content="AI Speed-to-Lead Responder — Live Interactive Sandbox">
+  <meta property="og:description" content="Type a clinic inquiry and watch instant priority triage, safe booking reply drafting, and CRM logging.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='%23042f2e' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .console-card {
+      background: #0b1120;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .email-preview {
+      background: #111827;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+      margin-top: 12px;
+    }
+    table.crm-log { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 12px; }
+    table.crm-log th, table.crm-log td {
+      text-align: left; padding: 10px 12px; border-bottom: 1px solid #e2e8f0;
+    }
+    table.crm-log th { background: #0f172a; color: #fff; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .scroll-x { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="demo-ribbon">
+    <span><strong>PLANB Interactive Sandbox #3:</strong> Runs the real triage logic from our <code>lead_responder.py</code> engine right in your browser (no real emails sent).</span>
+    <a href="../index.html#showcase">← Back to PLANB Studio</a>
+  </div>
+
+  <nav class="nav" aria-label="Primary">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">P</span> PLANB Studio</a>
+      <div class="nav-links">
+        <a class="hide-sm" href="dental-rebuild.html">Dental Demo</a>
+        <a class="hide-sm" href="medspa-rebuild.html">Med-Spa Demo</a>
+        <a class="btn btn-sm" href="../index.html#pricing">Deploy This ($1,500+)</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="section" style="padding:48px 0 32px;">
+      <div class="wrap">
+        <span class="eyebrow">Live Automation Sandbox</span>
+        <h1 style="font-size:clamp(1.9rem,4vw,2.75rem);margin-bottom:10px;">Test the AI Speed-to-Lead Responder in 10 seconds</h1>
+        <p class="lead">Most clinics lose inquiries simply because staff reply hours later. Try a preset below (or type your own sample inquiry) to watch instant priority triage, SLA routing, safe booking reply drafting, and Google Sheets CRM logging — <em>intake contact metadata only, zero clinical diagnosis</em>.</p>
+
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <h2 style="font-size:1.25rem;margin-bottom:10px;">1. Incoming Website Inquiry</h2>
+            <div class="preset-row">
+              <button class="btn btn-outline-dark btn-sm" type="button" data-preset="urgent">Urgent: Broken Tooth</button>
+              <button class="btn btn-outline-dark btn-sm" type="button" data-preset="high">High Value: Invisalign</button>
+              <button class="btn btn-outline-dark btn-sm" type="button" data-preset="std">Standard: Cleaning</button>
+            </div>
+            <form id="lead-form">
+              <div class="grid-2" style="gap:12px;grid-template-columns:1fr 1fr;">
+                <div>
+                  <label class="field-label" for="l-name">Patient / Client Name</label>
+                  <input class="field" id="l-name" required value="Jordan Rivera">
+                </div>
+                <div>
+                  <label class="field-label" for="l-phone">Phone</label>
+                  <input class="field" id="l-phone" value="(512) 555-0142">
+                </div>
+              </div>
+              <div style="margin-top:12px;">
+                <label class="field-label" for="l-email">Email</label>
+                <input class="field" id="l-email" type="email" required value="jordan@example.com">
+              </div>
+              <div style="margin-top:12px;">
+                <label class="field-label" for="l-service">Service Requested</label>
+                <input class="field" id="l-service" value="Invisalign consultation">
+              </div>
+              <div style="margin-top:12px;">
+                <label class="field-label" for="l-msg">Message</label>
+                <textarea class="field" id="l-msg">Interested in Invisalign pricing and a weekday morning appointment next week.</textarea>
+              </div>
+              <button class="btn" style="width:100%;margin-top:14px;" type="submit">Run Instant Triage &amp; Draft Reply →</button>
+            </form>
+          </div>
+
+          <div class="console-card" aria-live="polite">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+              <h2 style="font-size:1.2rem;margin:0;color:#fff;">2. Automated Output</h2>
+              <span id="out-badge" class="badge badge-amber">P2 - High Value</span>
+            </div>
+            <p style="margin:10px 0 0;color:#94a3b8;font-size:0.88rem;">
+              Recommended SLA: <strong id="out-sla" style="color:#34d399;">Reply within 1 hour</strong>
+              &bull; Execution: <strong>~120 ms</strong> (browser simulation)
+            </p>
+            <div class="email-preview" id="out-email"></div>
+            <p style="margin:12px 0 0;font-size:0.82rem;color:#94a3b8;">
+              Safety guardrail: designed strictly for non-clinical scheduling details (no medical advice, no PHI sent to unapproved LLMs).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" style="padding:40px 0 60px;">
+      <div class="wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2 style="font-size:1.4rem;margin:0;">3. Simulated Google Sheets CRM Log</h2>
+            <p style="margin:4px 0 0;color:#475569;font-size:0.9rem;">Every form run above appends a structured row right here (local session only).</p>
+          </div>
+          <button class="btn btn-outline-dark btn-sm" type="button" id="clear-log">Clear Log</button>
+        </div>
+        <div class="card scroll-x" style="margin-top:16px;padding:0;overflow:hidden;">
+          <table class="crm-log">
+            <thead>
+              <tr>
+                <th>Time</th><th>Name</th><th>Service</th><th>Priority</th><th>SLA</th>
+              </tr>
+            </thead>
+            <tbody id="crm-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;">
+      <span>Interactive sandbox matching <code>automation/lead_responder.py</code> &bull; <strong>Hari / PLANB Studio</strong></span>
+      <span><a href="../index.html">Main Site</a> &bull; <a href="dental-rebuild.html">Dental Demo</a> &bull; <a href="medspa-rebuild.html">Med-Spa Demo</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const URGENT = ["pain", "broken", "swelling", "emergency", "bleeding", "today", "asap", "urgent"];
+    const HIGH_VAL = ["implant", "invisalign", "veneer", "crown", "botox", "filler", "laser", "package"];
+
+    const presets = {
+      urgent: { name: "Sam Patel", phone: "(512) 555-0188", email: "sam@example.com", service: "Emergency visit", msg: "I chipped a front tooth today and have swelling and pain. Need someone ASAP." },
+      high: { name: "Jordan Rivera", phone: "(512) 555-0142", email: "jordan@example.com", service: "Invisalign consultation", msg: "Interested in Invisalign pricing and a weekday morning appointment next week." },
+      std: { name: "Taylor Brooks", phone: "(512) 555-0161", email: "taylor@example.com", service: "Routine cleaning", msg: "Looking to schedule a standard 6-month cleaning sometime next month." }
+    };
+
+    const tbody = document.getElementById("crm-tbody");
+    const rows = [];
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+    function classify(service, msg) {
+      const blob = `${service} ${msg}`.toLowerCase();
+      if (URGENT.some(k => blob.includes(k))) return { priority: "P1 - Urgent", cls: "badge badge-red", sla: "Call within 15 min", urgent: true };
+      if (HIGH_VAL.some(k => blob.includes(k))) return { priority: "P2 - High Value", cls: "badge badge-amber", sla: "Reply within 1 hour", urgent: false };
+      return { priority: "P3 - Standard", cls: "badge badge-emerald-light", sla: "Reply same business day", urgent: false };
+    }
+
+    function runTriage(append) {
+      const name = document.getElementById("l-name").value.trim() || "Guest";
+      const email = document.getElementById("l-email").value.trim() || "guest@example.com";
+      const service = document.getElementById("l-service").value.trim() || "an appointment";
+      const msg = document.getElementById("l-msg").value.trim();
+      const meta = classify(service, msg);
+      const first = name.split(/\s+/)[0];
+
+      document.getElementById("out-badge").textContent = meta.priority;
+      document.getElementById("out-badge").className = meta.cls;
+      document.getElementById("out-sla").textContent = meta.sla;
+
+      const body = meta.urgent
+        ? `Because your note sounds time-sensitive, our team will prioritize calling you right away. For immediate help, please call (512) 555-0148.`
+        : `We've logged your request for ${service} and our front desk will follow up shortly with available times.`;
+
+      document.getElementById("out-email").textContent =
+`To: ${email}
+Subject: We received your request — Example Clinic
+
+Hi ${first},
+
+Thanks for reaching out! ${body}
+
+Want to pick a slot now? https://haricharanv.github.io/planb-studio/demos/dental-rebuild.html
+
+Warmly,
+Example Clinic Team`;
+
+      if (append) {
+        const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        rows.unshift({ now, name, service, priority: meta.priority, sla: meta.sla, cls: meta.cls });
+        tbody.innerHTML = rows.slice(0, 8).map(r => `
+          <tr>
+            <td>${esc(r.now)}</td><td><strong>${esc(r.name)}</strong></td><td>${esc(r.service)}</td>
+            <td><span class="${r.cls}">${esc(r.priority)}</span></td><td>${esc(r.sla)}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = presets[btn.dataset.preset];
+        document.getElementById("l-name").value = p.name;
+        document.getElementById("l-phone").value = p.phone;
+        document.getElementById("l-email").value = p.email;
+        document.getElementById("l-service").value = p.service;
+        document.getElementById("l-msg").value = p.msg;
+        runTriage(true);
+      });
+    });
+
+    document.getElementById("lead-form").addEventListener("submit", e => {
+      e.preventDefault();
+      runTriage(true);
+    });
+    document.getElementById("clear-log").addEventListener("click", () => { rows.length = 0; tbody.innerHTML = ""; });
+    runTriage(true);
+  </script>
+</body>
+</html>
