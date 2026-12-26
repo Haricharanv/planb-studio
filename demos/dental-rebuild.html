@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crestline Family Dental — Interactive Redesign Concept | PLANB Showcase</title>
+  <meta name="description" content="Interactive concept redesign demonstrating how PLANB converts a bloated, slow dental website into a mobile-first booking experience. Fictional sample clinic.">
+  <meta property="og:title" content="Crestline Family Dental — Interactive Concept Redesign">
+  <meta property="og:description" content="Toggle between Legacy vs. Sprint-Fixed layout and try the instant booking drawer.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230ea5e9'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='800' font-size='14' fill='%23fff' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .clinic-body { background: #f8fafc; }
+    .clinic-header {
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 0;
+    }
+    .clinic-nav { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .clinic-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; color: #0c4a6e; text-decoration: none; font-size: 1.05rem; }
+    .clinic-logo span { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #0284c7, #0d9488); color: #fff; display: grid; place-items: center; font-size: 0.9rem; }
+    .mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: 0; background: transparent; padding: 7px 14px; border-radius: 999px;
+      font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; color: #334155;
+    }
+    .mode-btn[aria-pressed="true"] { background: #0f172a; color: #fff; }
+    .mode-btn[data-mode="legacy"][aria-pressed="true"] { background: #991b1b; color: #fff; }
+    .dental-hero {
+      padding: 56px 0;
+      background: linear-gradient(160deg, #f0f9ff 0%, #ecfeff 55%, #ffffff 100%);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .hero-split { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: center; }
+    @media (max-width: 860px) { .hero-split { grid-template-columns: 1fr; } }
+    .dental-hero h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); color: #0c4a6e; line-height: 1.09; margin-bottom: 14px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 22px; }
+    .btn-sky { background: #0284c7; color: #fff; }
+    .btn-sky:hover { background: #0369a1; }
+    .trust-strip { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 22px; color: #334155; font-size: 0.88rem; font-weight: 600; }
+    .hero-card {
+      background: #fff; border: 1px solid #bae6fd; border-radius: 20px; padding: 24px;
+      box-shadow: 0 22px 46px rgba(2, 132, 199, 0.12);
+    }
+    .slot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 14px 0; }
+    .slot {
+      min-height: 42px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 9px;
+      font: inherit; font-size: 0.86rem; font-weight: 700; color: #0f172a; cursor: pointer;
+    }
+    .slot[aria-pressed="true"], .slot:hover { background: #e0f2fe; border-color: #0284c7; color: #0c4a6e; }
+    .service-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .tab-btn {
+      min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid #cbd5e1;
+      background: #fff; color: #334155; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] { background: #0c4a6e; color: #fff; border-color: #0c4a6e; }
+    /* Legacy Comparison Simulation */
+    body.is-legacy .dental-hero { background: #f4f4f5; }
+    body.is-legacy .dental-hero h1 { font-family: Georgia, serif; color: #3f3f46; font-size: 1.75rem; }
+    body.is-legacy .hero-card { opacity: 0.92; border: 2px dashed #fca5a5; box-shadow: none; }
+    body.is-legacy .btn-sky { background: #71717a; }
+    .legacy-banner { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 0.9rem; font-weight: 600; }
+    body.is-legacy .legacy-banner { display: block; }
+    .metric-pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .sticky-mobile-cta {
+      display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: #fff; border-top: 1px solid #cbd5e1; padding: 10px 14px; gap: 10px;
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+    }
+    @media (max-width: 680px) {
+      .sticky-mobile-cta { display: grid; grid-template-columns: 1fr 1.3fr; }
+      body { padding-bottom: 70px; }
+    }
+    dialog.book-modal {
+      border: 0; border-radius: 18px; padding: 26px; width: min(94vw, 480px);
+      box-shadow: 0 30px 80px rgba(2, 6, 23, 0.45);
+    }
+    dialog.book-modal::backdrop { background: rgba(15, 23, 42, 0.65); }
+    .status-note {
+      margin-top: 12px; padding: 11px 13px; border-radius: 10px;
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 0.9rem; display: none;
+    }
+    .status-note.show { display: block; }
+  </style>
+</head>
+<body class="clinic-body">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="demo-ribbon">
+    <span><strong>PLANB Interactive Concept Demo #1:</strong> Fictional dental clinic — built to demonstrate a conversion-focused rebuild.</span>
+    <a href="../index.html#showcase">← Back to PLANB Studio</a>
+  </div>
+
+  <header class="clinic-header">
+    <div class="wrap clinic-nav">
+      <a class="clinic-logo" href="#main"><span>C</span> Crestline Family Dental</a>
+      <div class="mode-switch" role="group" aria-label="Compare legacy vs sprint-fixed version">
+        <button class="mode-btn" type="button" data-mode="fixed" aria-pressed="true" id="btn-fixed">Sprint-Fixed</button>
+        <button class="mode-btn" type="button" data-mode="legacy" aria-pressed="false" id="btn-legacy">Legacy Pattern</button>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <a class="btn btn-outline-dark btn-sm" href="tel:+15125550148" aria-label="Call Crestline Family Dental demo line">(512) 555-0148</a>
+        <button class="btn btn-sky btn-sm" type="button" data-open-modal>Book Visit</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="dental-hero">
+      <div class="wrap">
+        <div class="legacy-banner" role="status">
+          <strong>Simulated Legacy Issues:</strong> 990 KB raw HTML • 6 blocking &lt;head&gt; scripts • 12 images missing alt text • No click-to-call button • Unlabeled form inputs • 2021 footer.
+        </div>
+        <div class="hero-split">
+          <div>
+            <span class="badge badge-indigo" id="hero-badge">Same-Week Appointments • Austin, TX (Demo)</span>
+            <h1 id="hero-heading">Calm, modern family dentistry — book in 30 seconds.</h1>
+            <p class="lead" id="hero-copy" style="margin-bottom:0;">Gentle preventive care, Invisalign, implants, and same-day emergency relief. Clear pricing before treatment, zero phone hold music.</p>
+            <div class="cta-row">
+              <button class="btn btn-sky" type="button" data-open-modal>Request Appointment</button>
+              <a class="btn btn-outline-dark" href="tel:+15125550148">Call (512) 555-0148</a>
+            </div>
+            <div class="trust-strip" id="trust-strip">
+              <span>✓ Click-to-call mobile CTA</span>
+              <span>✓ Labeled accessible form</span>
+              <span>✓ 0 render-blocking scripts</span>
+            </div>
+            <div class="metric-pill-row" id="metric-row" aria-live="polite">
+              <span class="badge badge-emerald-light">HTML &lt; 20 KB</span>
+              <span class="badge badge-emerald-light">100% Alt &amp; Label Coverage</span>
+              <span class="badge badge-emerald-light">WCAG AA Contrast</span>
+            </div>
+          </div>
+
+          <div class="hero-card" aria-label="Quick appointment picker demo">
+            <h2 style="font-size:1.25rem;margin-bottom:4px;">Pick a preferred slot</h2>
+            <p style="margin:0;font-size:0.88rem;color:#475569;">Interactive preview — no real booking is created.</p>
+            <div class="slot-grid" role="group" aria-label="Available demo appointment slots">
+              <button class="slot" type="button" aria-pressed="true" data-slot="Tue • 9:30 AM">Tue • 9:30 AM</button>
+              <button class="slot" type="button" aria-pressed="false" data-slot="Tue • 2:00 PM">Tue • 2:00 PM</button>
+              <button class="slot" type="button" aria-pressed="false" data-slot="Wed • 10:15 AM">Wed • 10:15 AM</button>
+              <button class="slot" type="button" aria-pressed="false" data-slot="Thu • 4:00 PM">Thu • 4:00 PM</button>
+            </div>
+            <label class="field-label" for="quick-service">Reason for visit</label>
+            <select class="field" id="quick-service">
+              <option>New Patient Exam &amp; Cleaning</option>
+              <option>Invisalign Consultation</option>
+              <option>Emergency Toothache / Broken Tooth</option>
+              <option>Whitening or Veneers</option>
+            </select>
+            <button class="btn btn-sky" style="width:100%;margin-top:14px;" type="button" data-open-modal>Continue with Selected Time →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <span class="eyebrow" style="color:#0369a1;">Treatments</span>
+        <h2>Clear options designed for mobile shoppers</h2>
+        <div class="service-tabs" role="tablist" aria-label="Treatment categories">
+          <button class="tab-btn" role="tab" type="button" aria-selected="true" data-tab="preventive">Preventive</button>
+          <button class="tab-btn" role="tab" type="button" aria-selected="false" data-tab="cosmetic">Cosmetic</button>
+          <button class="tab-btn" role="tab" type="button" aria-selected="false" data-tab="emergency">Emergency</button>
+        </div>
+        <div class="grid-3" id="services-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section section-soft">
+      <div class="wrap grid-2" style="align-items:center;">
+        <div>
+          <span class="eyebrow" style="color:#0369a1;">Why clinics convert better</span>
+          <h2>Every detail here fixes a real leak we find in live audits</h2>
+          <ul style="padding-left:18px;color:#334155;">
+            <li><strong>Proper <code>&lt;label for&gt;</code> bindings</strong> so mobile autofill and screen readers work effortlessly.</li>
+            <li><strong>Sticky mobile bar</strong> with instant <code>tel:</code> and booking drawer right under the thumb.</li>
+            <li><strong>Zero heavy page-builder bloat</strong> — clean semantic HTML/CSS that paints immediately on cellular data.</li>
+            <li><strong>Live Lead Follow-Up Ready</strong> — wire this form directly into the <a href="lead-responder.html" style="color:#0284c7;font-weight:700;">AI Lead Responder</a>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:6px;">Want this upgrade for your clinic?</h3>
+          <p style="color:#475569;margin-top:0;">Start small with a <strong>$299 48-Hr Fix Sprint</strong> on your current site — or upgrade to a full conversion rebuild + AI follow-up.</p>
+          <a class="btn btn-dark" href="../index.html#pricing">See Flat-Fee Pricing →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="sticky-mobile-cta">
+    <a class="btn btn-outline-dark btn-sm" href="tel:+15125550148">Call Now</a>
+    <button class="btn btn-sky btn-sm" type="button" data-open-modal>Book Visit</button>
+  </div>
+
+  <dialog class="book-modal" id="book-modal" aria-labelledby="modal-title">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 id="modal-title" style="font-size:1.3rem;margin:0;">Request Appointment (Demo)</h2>
+      <button type="button" class="btn btn-outline-dark btn-sm" id="close-modal" aria-label="Close booking dialog">✕</button>
+    </div>
+    <p style="margin:0 0 14px;color:#475569;font-size:0.9rem;">Selected: <strong id="chosen-summary">Tue • 9:30 AM — New Patient Exam &amp; Cleaning</strong></p>
+    <form id="demo-book-form">
+      <div style="margin-bottom:12px;">
+        <label class="field-label" for="pt-name">Full name</label>
+        <input class="field" id="pt-name" name="name" required placeholder="Alex Jordan">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="field-label" for="pt-email">Email address</label>
+        <input class="field" id="pt-email" type="email" name="email" required placeholder="alex@example.com">
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="field-label" for="pt-phone">Mobile phone</label>
+        <input class="field" id="pt-phone" type="tel" name="phone" required placeholder="(512) 555-0100">
+      </div>
+      <button class="btn btn-sky" style="width:100%;" type="submit">Preview Confirmation</button>
+      <div class="status-note" id="book-status" role="status" aria-live="polite"></div>
+    </form>
+  </dialog>
+
+  <footer>
+    <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;">
+      <span>Crestline Family Dental (fictional concept demo) &bull; Built by <strong>Hari / PLANB Studio</strong></span>
+      <span><a href="../index.html">Main Site</a> &bull; <a href="medspa-rebuild.html">Med-Spa Demo</a> &bull; <a href="lead-responder.html">AI Lead Responder</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const services = {
+      preventive: [
+        { title: "Exam, X-Rays & Cleaning", price: "New Patient Special", desc: "Digital low-radiation imaging, gum screening, and gentle polish." },
+        { title: "Pediatric & Family Care", price: "Ages 3+", desc: "Calm checkups, sealants, and cavity prevention in one family visit." },
+        { title: "Deep Clean & Gum Health", price: "Transparent Quote", desc: "Targeted periodontal care with written costs before we start." }
+      ],
+      cosmetic: [
+        { title: "Invisalign Clear Aligners", price: "3D Scan Included", desc: "Digital preview of your expected smile progression in 15 minutes." },
+        { title: "In-Office Whitening", price: "60-Min Visit", desc: "Sensitivity-safe brightening tailored for natural-looking shade." },
+        { title: "Porcelain Veneers", price: "Custom Design", desc: "Minimal-prep natural veneers matched to your facial proportions." }
+      ],
+      emergency: [
+        { title: "Same-Day Toothache Relief", price: "Priority Slot", desc: "Fast diagnosis and pain relief with reserved daily urgent openings." },
+        { title: "Chipped or Broken Tooth", price: "Same-Week Fix", desc: "Bonding, crown, or stabilization explained in plain language." },
+        { title: "After-Hours Callback", price: "AI Triage Demo", desc: "Urgent inquiries flag P1 immediately so staff call back first." }
+      ]
+    };
+
+    const grid = document.getElementById("services-grid");
+    function renderTab(key) {
+      grid.innerHTML = services[key].map(s => `
+        <article class="card">
+          <span class="badge badge-indigo">${s.price}</span>
+          <h3 style="margin:12px 0 6px;font-size:1.15rem;">${s.title}</h3>
+          <p style="margin:0;color:#475569;">${s.desc}</p>
+        </article>
+      `).join("");
+    }
+    renderTab("preventive");
+
+    document.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+        renderTab(btn.dataset.tab);
+      });
+    });
+
+    let selectedSlot = "Tue • 9:30 AM";
+    document.querySelectorAll("[data-slot]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedSlot = btn.dataset.slot;
+        document.querySelectorAll("[data-slot]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      });
+    });
+
+    const modal = document.getElementById("book-modal");
+    const serviceSel = document.getElementById("quick-service");
+    const chosen = document.getElementById("chosen-summary");
+    const status = document.getElementById("book-status");
+
+    document.querySelectorAll("[data-open-modal]").forEach(b => {
+      b.addEventListener("click", () => {
+        chosen.textContent = `${selectedSlot} — ${serviceSel.value}`;
+        status.classList.remove("show");
+        modal.showModal();
+      });
+    });
+    document.getElementById("close-modal").addEventListener("click", () => modal.close());
+
+    document.getElementById("demo-book-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("pt-name").value.trim() || "Guest";
+      status.textContent = `Demo confirmed for ${name} (${selectedSlot}). In production, this instantly triggers the AI Lead Responder email + Google Sheets CRM entry.`;
+      status.classList.add("show");
+    });
+
+    // Legacy vs Sprint-Fixed toggle
+    const bFixed = document.getElementById("btn-fixed");
+    const bLegacy = document.getElementById("btn-legacy");
+    const metricRow = document.getElementById("metric-row");
+    const hBadge = document.getElementById("hero-badge");
+    const hHead = document.getElementById("hero-heading");
+    function setMode(mode) {
+      const legacy = mode === "legacy";
+      document.body.classList.toggle("is-legacy", legacy);
+      bFixed.setAttribute("aria-pressed", String(!legacy));
+      bLegacy.setAttribute("aria-pressed", String(legacy));
+      hBadge.textContent = legacy ? "Unoptimized Pattern Simulation" : "Same-Week Appointments • Austin, TX (Demo)";
+      hBadge.className = legacy ? "badge badge-red" : "badge badge-indigo";
+      hHead.textContent = legacy ? "Welcome to Our Dental Practice Website." : "Calm, modern family dentistry — book in 30 seconds.";
+      metricRow.innerHTML = legacy
+        ? `<span class="badge badge-red">990 KB HTML</span><span class="badge badge-red">6 Blocking Scripts</span><span class="badge badge-red">Missing Alt / Labels</span>`
+        : `<span class="badge badge-emerald-light">HTML &lt; 20 KB</span><span class="badge badge-emerald-light">100% Alt &amp; Label Coverage</span><span class="badge badge-emerald-light">WCAG AA Contrast</span>`;
+    }
+    bFixed.addEventListener("click", () => setMode("fixed"));
+    bLegacy.addEventListener("click", () => setMode("legacy"));
+  </script>
+</body>
+</html>
